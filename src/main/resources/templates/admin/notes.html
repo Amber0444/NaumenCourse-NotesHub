@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Все заметки')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+
+<div class="container">
+	<div th:replace="~{fragments/header :: alerts}"></div>
+
+	<h1 class="mb-3">Все заметки системы</h1>
+
+	<form method="get" th:action="@{/admin/notes}" class="mb-3" style="max-width: 500px;">
+		<label class="form-label" for="q">Поиск по заголовку и тексту</label>
+		<div class="input-group">
+			<input class="form-control" type="text" id="q" name="q" th:value="${query}">
+			<button class="btn btn-secondary" type="submit">Найти</button>
+		</div>
+	</form>
+	<p th:if="${query != ''}"><a th:href="@{/admin/notes}">Сбросить поиск</a></p>
+
+	<div class="alert alert-info" th:if="${notes.content.isEmpty()}">Заметок не найдено.</div>
+
+	<div class="table-responsive" th:if="${!notes.content.isEmpty()}">
+		<table class="table table-bordered">
+			<thead>
+			<tr>
+				<th>Заголовок</th>
+				<th>Владелец</th>
+				<th>Теги</th>
+				<th>Закреплена</th>
+				<th>Изменена</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr th:each="note : ${notes.content}">
+				<td>
+					<div th:text="${note.title}">Заголовок</div>
+					<div class="text-muted small"
+						th:if="${note.content != null and !note.content.isEmpty()}"
+						th:text="${#strings.abbreviate(note.content, 80)}">Текст</div>
+				</td>
+				<td th:text="${note.ownerUsername}">user</td>
+				<td>
+					<span th:each="tag : ${note.tags}" class="me-2" th:text="${tag.name}">тег</span>
+					<span th:if="${note.tags.isEmpty()}">-</span>
+				</td>
+				<td th:text="${note.pinned} ? 'Да' : 'Нет'">Нет</td>
+				<td th:text="${#temporals.format(note.updatedAt, 'dd.MM.yyyy HH:mm')}">дата</td>
+			</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<nav th:if="${notes.totalPages > 1}">
+		<ul class="pagination">
+			<li class="page-item" th:classappend="${notes.first} ? 'disabled'">
+				<a class="page-link"
+					th:href="@{/admin/notes(page=${notes.page - 1}, size=${notes.size}, q=${query})}">Назад</a>
+			</li>
+			<li class="page-item disabled">
+				<span class="page-link"
+					th:text="${'Страница ' + (notes.page + 1) + ' из ' + notes.totalPages}">1</span>
+			</li>
+			<li class="page-item" th:classappend="${notes.last} ? 'disabled'">
+				<a class="page-link"
+					th:href="@{/admin/notes(page=${notes.page + 1}, size=${notes.size}, q=${query})}">Вперёд</a>
+			</li>
+		</ul>
+	</nav>
+</div>
+</body>
+</html>

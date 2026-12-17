@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head(${noteId != null ? 'Редактирование заметки' : 'Новая заметка'})}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+
+<div class="container" style="max-width: 800px;">
+	<div th:replace="~{fragments/header :: alerts}"></div>
+
+	<h1 class="mb-3" th:text="${noteId != null ? 'Редактирование заметки' : 'Новая заметка'}">Новая заметка</h1>
+
+	<form th:action="${noteId != null} ? @{/notes/{id}(id=${noteId})} : @{/notes}"
+		th:object="${noteForm}" method="post">
+		<div class="mb-3">
+			<label class="form-label" for="title">Заголовок</label>
+			<input class="form-control" type="text" id="title" th:field="*{title}">
+			<div class="text-danger small" th:if="${#fields.hasErrors('title')}"
+				th:errors="*{title}">Ошибка</div>
+		</div>
+
+		<div class="mb-3">
+			<label class="form-label" for="content">Текст заметки</label>
+			<textarea class="form-control" id="content" th:field="*{content}" rows="10"></textarea>
+			<div class="text-danger small" th:if="${#fields.hasErrors('content')}"
+				th:errors="*{content}">Ошибка</div>
+		</div>
+
+		<div class="mb-3">
+			<div class="form-label">Теги</div>
+			<div th:if="${tags.isEmpty()}">
+				Тегов пока нет. <a th:href="@{/tags}">Создать теги</a>.
+			</div>
+			<div class="form-check" th:each="tag : ${tags}">
+				<input class="form-check-input" type="checkbox" name="tagIds"
+					th:id="${'tag-' + tag.id}" th:value="${tag.id}"
+					th:checked="${noteForm.tagIds != null and noteForm.tagIds.contains(tag.id)}">
+				<label class="form-check-label" th:for="${'tag-' + tag.id}"
+					th:text="${tag.name}">тег</label>
+			</div>
+		</div>
+
+		<button class="btn btn-primary" type="submit"
+			th:text="${noteId != null ? 'Сохранить' : 'Создать'}">Сохранить</button>
+		<a class="btn btn-secondary" th:href="@{/notes}">Отмена</a>
+	</form>
+</div>
+</body>
+</html>

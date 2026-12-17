@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Мои заметки')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+
+<div class="container">
+	<div th:replace="~{fragments/header :: alerts}"></div>
+
+	<h1 class="mb-3">Мои заметки</h1>
+	<p><a class="btn btn-primary" th:href="@{/notes/new}">Новая заметка</a></p>
+
+	<form method="get" th:action="@{/notes}" class="row g-2 mb-3">
+		<div class="col-md-5">
+			<input class="form-control" type="text" id="q" name="q" th:value="${query}"
+				placeholder="Поиск по заголовку и тексту">
+		</div>
+		<div class="col-md-4">
+			<select class="form-select" id="tagId" name="tagId">
+				<option value="">Все теги</option>
+				<option th:each="tag : ${tags}" th:value="${tag.id}" th:text="${tag.name}"
+					th:selected="${selectedTagId != null and selectedTagId == tag.id}">тег</option>
+			</select>
+		</div>
+		<div class="col-md-2">
+			<button class="btn btn-secondary" type="submit">Найти</button>
+		</div>
+	</form>
+
+	<p th:if="${selectedTagId != null or query != ''}">
+		<span th:if="${query != ''}" th:text="${'Поиск: ' + query}" class="me-3"></span>
+		<th:block th:each="tag : ${tags}">
+			<span th:if="${tag.id == selectedTagId}" th:text="${'Тег: ' + tag.name}"
+				class="me-3"></span>
+		</th:block>
+		<a th:href="@{/notes}">Сбросить</a>
+	</p>
+
+	<div class="alert alert-info" th:if="${notes.content.isEmpty()}">
+		Заметок не найдено. <a th:href="@{/notes/new}">Создать первую заметку</a>.
+	</div>
+
+	<div class="table-responsive" th:if="${!notes.content.isEmpty()}">
+		<table class="table table-bordered">
+			<thead>
+			<tr>
+				<th>Заголовок</th>
+				<th>Теги</th>
+				<th>Изменена</th>
+				<th>Действия</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr th:each="note : ${notes.content}">
+				<td>
+					<a th:href="@{/notes/{id}/edit(id=${note.id})}" th:text="${note.title}">Заголовок</a>
+					<span th:if="${note.pinned}">(закреплена)</span>
+					<div class="text-muted small"
+						th:if="${note.content != null and !note.content.isEmpty()}"
+						th:text="${#strings.abbreviate(note.content, 80)}">Текст заметки</div>
+				</td>
+				<td>
+					<span th:each="tag : ${note.tags}" class="me-2">
+						<a th:href="@{/notes(tagId=${tag.id}, q=${query})}" th:text="${tag.name}">тег</a>
+					</span>
+					<span th:if="${note.tags.isEmpty()}">-</span>
+				</td>
+				<td th:text="${#temporals.format(note.updatedAt, 'dd.MM.yyyy HH:mm')}">дата</td>
+				<td>
+					<form th:action="@{/notes/{id}/pin(id=${note.id})}" method="post" class="d-inline">
+						<button class="btn btn-sm btn-outline-secondary" type="submit"
+							th:text="${note.pinned} ? 'Открепить' : 'Закрепить'">Закрепить</button>
+					</form>
+					<a class="btn btn-sm btn-outline-primary"
+						th:href="@{/notes/{id}/edit(id=${note.id})}">Изменить</a>
+					<form th:action="@{/notes/{id}/delete(id=${note.id})}" method="post" class="d-inline"
+						onsubmit="return confirm('Удалить заметку?');">
+						<button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+					</form>
+				</td>
+			</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<nav th:if="${notes.totalPages > 1}">
+		<ul class="pagination">
+			<li class="page-item" th:classappend="${notes.first} ? 'disabled'">
+				<a class="page-link"
+					th:href="@{/notes(page=${notes.page - 1}, size=${notes.size}, q=${query}, tagId=${selectedTagId})}">Назад</a>
+			</li>
+			<li class="page-item disabled">
+				<span class="page-link"
+					th:text="${'Страница ' + (notes.page + 1) + ' из ' + notes.totalPages}">1</span>
+			</li>
+			<li class="page-item" th:classappend="${notes.last} ? 'disabled'">
+				<a class="page-link"
+					th:href="@{/notes(page=${notes.page + 1}, size=${notes.size}, q=${query}, tagId=${selectedTagId})}">Вперёд</a>
+			</li>
+		</ul>
+	</nav>
+</div>
+</body>
+</html>

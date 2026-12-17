@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Не найдено')}"></head>
+<body>
+<div class="container" style="max-width: 500px; margin-top: 60px;">
+	<h1>404 — Не найдено</h1>
+	<p th:text="${message != null ? message : 'Запрошенная страница или ресурс не найдены.'}">
+		Запрошенная страница или ресурс не найдены.
+	</p>
+	<p><a th:href="@{/}">На главную</a></p>
+</div>
+</body>
+</html>

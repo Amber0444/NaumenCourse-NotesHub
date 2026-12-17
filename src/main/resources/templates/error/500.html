@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Ошибка сервера')}"></head>
+<body>
+<div class="container" style="max-width: 500px; margin-top: 60px;">
+	<h1>500 — Ошибка сервера</h1>
+	<p>Что-то пошло не так. Попробуйте повторить действие позже.</p>
+	<p><a th:href="@{/}">На главную</a></p>
+</div>
+</body>
+</html>
